@@ -1,0 +1,9 @@
+{
+  "name": "gog-check",
+  "version": "1.0.0",
+  "description": "The safety check every NFC card's reference site must pass before it goes live.",
+  "type": "module",
+  "bin": { "gog-check": "check.mjs" },
+  "scripts": { "test": "node test.mjs" },
+  "license": "UNLICENSED"
+}

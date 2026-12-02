@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Q♧ game</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div class="board" role="grid" aria-label="tic-tac-toe">
+    <button class="cell" aria-label="top left"></button><button class="cell" aria-label="top"></button><button class="cell" aria-label="top right"></button>
+    <button class="cell" aria-label="left"></button><button class="cell" aria-label="middle"></button><button class="cell" aria-label="right"></button>
+    <button class="cell" aria-label="bottom left"></button><button class="cell" aria-label="bottom"></button><button class="cell" aria-label="bottom right"></button>
+  </div>
+  <p id="status" class="status" aria-live="polite"></p>
+</body>
+</html>

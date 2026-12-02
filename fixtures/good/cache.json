@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "features": [
+    {
+      "id": "ttt",
+      "label": "tic-tac-toe",
+      "icon": "M7.5 3v14M12.5 3v14M3 7.5h14M3 12.5h14",
+      "page": "/"
+    }
+  ],
+  "style": {
+    "vars": {},
+    "font": null
+  }
+}
