@@ -37,6 +37,9 @@ t("page that doesn't exist", (d) => list(d, (j) => (j.features[0].page = "/nope/
 t("style var not a color", (d) => list(d, (j) => (j.style.vars = { hi: "red;}body{display:none" })), "isn't a color");
 t("style var unknown", (d) => list(d, (j) => (j.style.vars = { glow: "#fff" })), `"glow" isn't one of`);
 t("font with url()", (d) => list(d, (j) => (j.style.font = "x;src:url(https://e.x/f)")), "font family names only");
+t("whole-page mode passes", (d) => list(d, (j) => (j.page = "/")), "pass");
+t("whole page that doesn't exist", (d) => list(d, (j) => (j.page = "/box/")), "cache.json page: page \"/box/\" doesn't exist");
+t("whole page leaving the site", (d) => list(d, (j) => (j.page = "/../x")), "cache.json page: page must be a path");
 // code
 t("eval", (d, ed) => ed("app.js", (s) => s + "\neval('1');"), "eval() isn't allowed");
 t("new Function", (d, ed) => ed("app.js", (s) => s + "\nnew Function('a');"), "new Function()");
@@ -56,6 +59,8 @@ t("secret in code", (d, ed) => ed("api.js", (s) => s + "\nconst k = '" + "ab".re
 t("private key file", (d) => writeFileSync(join(d, "key.txt"), "-----BEGIN RSA PRIVATE KEY-----\nx"), "a private key");
 t("file type not allowed", (d) => writeFileSync(join(d, "run.exe"), "MZ"), `file type ".exe"`);
 t("file too big", (d) => writeFileSync(join(d, "big.png"), Buffer.alloc(6 * 1024 * 1024)), "too big");
+t("overscroll-behavior is fine", (d, ed) => ed("style.css", (s) => s + "\nbody { overscroll-behavior: none; }"), "pass");
+t("IE behavior: is not", (d, ed) => ed("style.css", (s) => s + "\nbody { behavior: url(x.htc); }"), "scripted CSS");
 // _headers
 t("_headers missing", (d) => rmSync(join(d, "_headers")), "_headers: missing");
 t("CSP opened to another site", (d, ed) => ed("_headers", (s) => s.replace("connect-src 'self'", "connect-src 'self' https://evil.example")), "connect-src allows https://evil.example");

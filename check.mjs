@@ -55,6 +55,14 @@ if (total > MAX_TOTAL) problems.push(`the site is ${(total / 1048576).toFixed(1)
 // 1. cache.json  (same rules as the Worker; here every rejection is named)
 const COLOR = /^(#[0-9a-f]{3,8}|rgba?\(\s*[0-9.]+%?\s*,\s*[0-9.]+%?\s*,\s*[0-9.]+%?\s*(,\s*[0-9.]+\s*)?\))$/i;
 const STYLE_VARS = ["bg", "fg", "dim", "hi", "bad", "line", "red"];
+function pageOk(who, page) {
+  if (!/^\/[A-Za-z0-9._\-/]{0,100}$/.test(page) || page.includes("//") || page.includes("..")) {
+    bad(who, `page must be a path on this site like "/" or "/draw/" (got "${page}")`);
+  } else {
+    const file = page.endsWith("/") ? join(ROOT, page, "index.html") : join(ROOT, page);
+    if (!existsSync(file)) bad(who, `page "${page}" doesn't exist in the repo (looked for ${rel(file)})`);
+  }
+}
 function checkList() {
   const p = join(ROOT, "cache.json");
   if (!existsSync(p)) return bad("cache.json", "missing (it lists the hexagons and style this site adds to the card)");
@@ -63,6 +71,8 @@ function checkList() {
   if (statSync(p).size > 32 * 1024) bad("cache.json", "bigger than 32 KB; the card won't read it");
   if (!j || typeof j !== "object" || Array.isArray(j)) return bad("cache.json", "must be a JSON object");
   if (typeof j.version !== "number") notes.push(`cache.json: add a "version" number`);
+  // "page": the site takes over the card's whole page (a tap opens it). Same path rules as a feature's page.
+  if (j.page != null) pageOk("cache.json page", String(j.page));
   const feats = j.features ?? [];
   if (!Array.isArray(feats)) return bad("cache.json", `"features" must be a list`);
   if (feats.length > 8) bad("cache.json", `${feats.length} features; the card shows the first 8 only`);
@@ -77,12 +87,7 @@ function checkList() {
     if (!/^[MmLlHhVvCcSsQqTtAaZz0-9 ,.\-]{1,600}$/.test(icon)) {
       bad(who, icon ? "icon must be an SVG path's d only: path letters, numbers, spaces, commas, dots, minus (max 600)" : "icon is missing");
     }
-    if (!/^\/[A-Za-z0-9._\-/]{0,100}$/.test(page) || page.includes("//") || page.includes("..")) {
-      bad(who, `page must be a path on this site like "/" or "/draw/" (got "${page}")`);
-    } else {
-      const file = page.endsWith("/") ? join(ROOT, page, "index.html") : join(ROOT, page);
-      if (!existsSync(file)) bad(who, `page "${page}" doesn't exist in the repo (looked for ${rel(file)})`);
-    }
+    pageOk(who, page);
   });
   const st = j.style ?? {};
   if (st && typeof st === "object") {
@@ -170,7 +175,7 @@ for (const f of files) {
     const css = stripCss(raw);
     for (const h of hostsIn(css)) if (!OK_HOSTS.has(h)) bad(r, `loads ${h}; fonts and images must come from this repo`);
     if (/url\(\s*["']?\s*\/\//i.test(css)) bad(r, "url(//host) isn't allowed; use files in this repo");
-    if (/expression\s*\(|behavior\s*:|-moz-binding/i.test(css)) bad(r, "scripted CSS isn't allowed");
+    if (/expression\s*\(|(?<![-\w])behavior\s*:|-moz-binding/i.test(css)) bad(r, "scripted CSS isn't allowed");
   }
 }
 
